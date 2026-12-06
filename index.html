@@ -9,7 +9,6 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -452,129 +451,93 @@
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
-      <!-- ETAPA 1: ESCOLHA DE ENTREGA + EMAIL + GERAR PIX -->
+      <!-- ETAPA 1: GERAR PIX -->
       <div id="stepEmail">
         <div class="text-center mb-5">
           <div class="w-12 h-12 rounded-2xl bg-[#ff5722]/10 border border-[#ff5722]/20 flex items-center justify-center text-[#ff5722] mx-auto mb-2.5">
-            <i data-lucide="mail" class="w-6 h-6"></i>
+            <i data-lucide="qr-code" class="w-6 h-6"></i>
           </div>
           <h3 class="text-lg font-black text-gray-950">Acesse o VIP com PIX</h3>
           <p id="emailPlanSubtitle" class="text-xs text-[#ff5722] font-extrabold mt-0.5">Assinatura Pacote inicial (1.000 vídeos) — R$ 29,90</p>
         </div>
 
-        <!-- SELETOR: COMO VOCÊ QUER RECEBER? -->
-        <div class="mb-4">
-          <p class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Como você quer receber?</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button 
-              type="button"
-              id="btnReceberLink"
-              onclick="setDeliveryMethod('link')"
-              class="flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-[#ff5722] bg-orange-50 px-3 py-3 text-xs font-extrabold text-[#ff5722] transition"
-            >
-              <i data-lucide="link" class="w-5 h-5"></i>
-              Via Link
-            </button>
-            <button 
-              type="button"
-              id="btnReceberEmail"
-              onclick="setDeliveryMethod('email')"
-              class="flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-gray-300 bg-white px-3 py-3 text-xs font-extrabold text-gray-500 transition hover:border-gray-400"
-            >
-              <i data-lucide="mail" class="w-5 h-5"></i>
-              Via E-mail
-            </button>
-          </div>
-        </div>
-
-        <!-- FORMULÁRIO DE EMAIL (só aparece se escolher "Via E-mail") -->
-        <div id="emailInputWrapper" class="hidden mb-4">
-          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-            Informe seu Gmail ou e-mail para a entrega:
-          </label>
-          <input 
-            type="email" 
-            id="userEmailInput" 
-            placeholder="exemplo@gmail.com" 
-            class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#ff5722] focus:bg-white transition"
-          />
-          <p class="text-[11px] text-gray-500 mt-1.5">
-            O link e acesso exclusivo serão vinculados ao seu e-mail.
-          </p>
-        </div>
-
         <button 
           type="button"
-          id="btnSubmitEmail" 
-          onclick="submitEmailAndGeneratePix(event)" 
+          onclick="generatePix()" 
           class="flex w-full items-center justify-center gap-2 rounded-full bg-plan-gradient px-5 py-3.5 font-extrabold text-[#261c18] text-sm shadow-md active:scale-95 transition"
         >
-          <span>Gerar PIX Imediato</span>
+          <span>Gerar PIX</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- LOADING -->
-      <div id="modalLoading" class="hidden flex flex-col items-center justify-center py-10">
-        <div class="w-10 h-10 border-3 border-[#ff5722] border-t-transparent rounded-full animate-spin mb-3"></div>
-        <p class="text-xs text-gray-600 font-medium">Gerando seu QR Code PIX Atenas Pay...</p>
-      </div>
-
-      <!-- ETAPA 2: EXIBIÇÃO DO PIX -->
+      <!-- ETAPA 2: EXIBIÇÃO DO PIX + JÁ PAGUEI -->
       <div id="stepPixDisplay" class="hidden flex flex-col items-center gap-4">
         <div class="text-center">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-2">
             <span class="w-2 h-2 rounded-full bg-emerald-500 pulsing-dot"></span>
-            PIX Gerado com Sucesso
+            PIX Gerado
           </div>
-          <h3 id="modalTitle" class="text-xl font-black text-gray-950">Pague com Pix</h3>
+          <h3 class="text-xl font-black text-gray-950">Pague com Pix</h3>
           <p id="modalSubtitle" class="text-xs text-gray-500 mt-0.5">Assinatura Pacote inicial (1.000 vídeos) — R$ 29,90</p>
         </div>
 
         <div class="bg-white p-3 rounded-2xl shadow-md border-2 border-gray-200">
-          <img id="qrImg" src="" alt="QR Code Pix" class="w-52 h-52 object-contain hidden" />
-          <div id="qrCanvas" class="w-52 h-52 flex items-center justify-center"></div>
+          <!-- A imagem do QR Code agora carrega o link exato do Catbox -->
+          <img id="pixQrImage" src="" alt="QR Code Pix" class="w-52 h-52 object-contain" />
         </div>
 
         <p class="text-center text-xs text-gray-600 max-w-[280px] leading-relaxed">
-          Escaneie o QR Code no app do seu banco ou copie o código abaixo.
+          Escaneie o QR Code no app do seu banco ou copie a chave Pix abaixo.
         </p>
 
-        <button id="btnCopyPix" onclick="copyPixCode()" class="flex w-full items-center justify-center gap-2 rounded-full bg-plan-gradient px-5 py-3.5 font-extrabold text-[#261c18] text-sm shadow-md active:scale-95 transition">
+        <div class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-center">
+          <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Chave Pix</p>
+          <p class="text-sm font-black text-gray-950 break-all">6517984@vakinha.com.br</p>
+        </div>
+
+        <button id="btnCopyPix" onclick="copyPixKey()" class="flex w-full items-center justify-center gap-2 rounded-full bg-plan-gradient px-5 py-3.5 font-extrabold text-[#261c18] text-sm shadow-md active:scale-95 transition">
           <i data-lucide="copy" class="w-4 h-4"></i>
-          <span id="btnCopyText">Copiar código Pix</span>
+          <span id="btnCopyText">Copiar chave Pix</span>
         </button>
 
-        <div class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[11px] text-gray-600">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-[#ff5722] pulsing-dot"></span>
-            <span id="statusLabel">Aguardando pagamento...</span>
-          </div>
-          <span id="pixTimer" class="font-mono font-bold text-gray-700">15:00</span>
-        </div>
+        <button id="btnJaPaguei" onclick="handleJaPaguei()" class="flex w-full items-center justify-center gap-2 rounded-full bg-gray-900 px-5 py-3.5 font-extrabold text-white text-sm shadow-md active:scale-95 transition hover:bg-gray-800">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>Já Paguei</span>
+        </button>
       </div>
 
-      <!-- ETAPA 3: SUCESSO / APROVADO (PRIMEIRA VEZ) -> MENSAGEM DE ERRO -->
-      <div id="modalSuccess" class="hidden flex flex-col items-center text-center py-8">
-        <!-- Este bloco será substituído pelo erro na primeira confirmação -->
-      </div>
-
-      <!-- ETAPA 4: ERRO NO PRIMEIRO PIX (pede para gerar novamente) -->
+      <!-- ETAPA 3: ERRO APÓS 6 CLIQUES EM "JÁ PAGUEI" -->
       <div id="modalErrorFirstPix" class="hidden flex flex-col items-center text-center py-6 space-y-3">
         <div class="w-14 h-14 rounded-full bg-rose-50 border-2 border-rose-500 text-rose-500 flex items-center justify-center mb-1">
           <i data-lucide="alert-triangle" class="w-7 h-7"></i>
         </div>
         <h4 class="text-lg font-black text-gray-950">Ops! Algo deu errado</h4>
         <p class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 w-full text-left font-medium leading-relaxed">
-          Não conseguimos identificar o seu pagamento. Por favor, gere um novo PIX para concluir a compra.
+          Não conseguimos identificar o seu pagamento. Por favor, verifique novamente para concluir a compra.
         </p>
-        <button onclick="generateNewPix()" class="flex w-full items-center justify-center gap-2 rounded-full bg-plan-gradient px-5 py-3.5 font-extrabold text-[#261c18] text-sm shadow-md">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-          Gerar novo PIX
+        <button onclick="handleVerificar()" class="flex w-full items-center justify-center gap-2 rounded-full bg-plan-gradient px-5 py-3.5 font-extrabold text-[#261c18] text-sm shadow-md active:scale-95 transition">
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <span>Verificar</span>
         </button>
       </div>
 
-      <!-- ETAPA 5: SUCESSO APÓS O SEGUNDO PIX (envia para o WhatsApp do suporte) -->
+      <!-- ETAPA 4: PAGAMENTO RECUSADO (APÓS 5 CLIQUES EM "VERIFICAR") -->
+      <div id="modalPagamentoRecusado" class="hidden flex flex-col items-center text-center py-6 space-y-3">
+        <div class="w-14 h-14 rounded-full bg-red-50 border-2 border-red-500 text-red-500 flex items-center justify-center mb-1">
+          <i data-lucide="x-circle" class="w-7 h-7"></i>
+        </div>
+        <h4 class="text-lg font-black text-gray-950">Pagamento recusado</h4>
+        <p class="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3 w-full text-left font-medium leading-relaxed">
+          Seu pagamento foi recusado ou não foi identificado. Para concluir a compra, é necessário gerar um novo PIX e realizar o pagamento novamente.
+        </p>
+        <button onclick="handleGerarNovoPix()" class="flex w-full items-center justify-center gap-2 rounded-full bg-plan-gradient px-5 py-3.5 font-extrabold text-[#261c18] text-sm shadow-md active:scale-95 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Gerar novo PIX</span>
+        </button>
+      </div>
+
+      <!-- ETAPA 5: SUCESSO FINAL -> WHATSAPP SUPORTE -->
       <div id="modalFinalSupport" class="hidden flex flex-col items-center text-center py-6 space-y-3">
         <div class="w-16 h-16 rounded-full bg-emerald-50 border-2 border-emerald-500 text-emerald-600 flex items-center justify-center mb-3">
           <i data-lucide="check" class="w-8 h-8"></i>
@@ -584,15 +547,13 @@
           Para liberar o seu acesso, envie o comprovante do pagamento para o nosso suporte no WhatsApp:
         </p>
 
-        <!-- NÚMERO DO SUPORTE -->
         <div class="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 mb-2">
           <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Suporte WhatsApp</p>
-          <p class="text-lg font-black text-gray-950">+55 61 98454-0280</p>
+          <p class="text-lg font-black text-gray-950">+55 83 993266361</p>
         </div>
 
-        <!-- BOTÃO DO WHATSAPP -->
         <a 
-          href="http://wa.me/+5561984540280" 
+          href="https://wa.me/5583993266361" 
           target="_blank"
           class="flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3.5 font-extrabold text-white text-sm shadow-md hover:bg-[#1ebe5a] active:scale-95 transition"
         >
@@ -609,67 +570,32 @@
   </div>
 
   <script>
-    // ========== CONFIGURAÇÕES ==========
-    const SUPPORT_WHATSAPP = 'http://wa.me/+5561984540280';
-    const SUPPORT_NUMBER = '+55 61 98454-0280';
-    // ====================================
+    const PIX_KEY = '6517984@vakinha.com.br';
+    const SUPPORT_WHATSAPP = 'https://wa.me/5583993266361';
+    const SUPPORT_NUMBER = '+55 83 993266361';
 
-    let deliveryMethod = 'link';
+    // LINKS DO CATBOX EXATOS PASSADOS POR VOCÊ
+    const qrCodes = {
+      '29.90': 'https://files.catbox.moe/fre9k5.jpg',
+      '39.90': 'https://files.catbox.moe/t5ar9x.jpg',
+      '44.99': 'https://files.catbox.moe/jfs3mw.jpg',
+      '89.90': 'https://files.catbox.moe/iet4va.jpg'
+    };
+
     let currentPlan = {
       label: 'Pacote inicial (1.000 vídeos)',
       priceFormatted: 'R$ 29,90',
       amount: 29.90
     };
-    let currentPixCode = '';
-    let currentIdentifier = '';
-    let pollingTimer = null;
-    let countdownTimer = null;
-    let isFirstPixCycle = true;
-    const ATENAS_KEY = 'atenaspay_live_67f2106db3bbffd75b7274c97b7c8b2df04ac8ad8068059041559be4b0cd03cc';
 
-    function generateValidCPF() {
-      const rnd = n => Math.round(Math.random() * n);
-      const mod = (base, div) => Math.round(base - Math.floor(base / div) * div);
-      const n = Array(9).fill(0).map(() => rnd(9));
-      let d1 = n.reduce((total, number, index) => total + (number * (10 - index)), 0);
-      d1 = 11 - mod(d1, 11);
-      if (d1 >= 10) d1 = 0;
-      let d2 = d1 * 2 + n.reduce((total, number, index) => total + (number * (11 - index)), 0);
-      d2 = 11 - mod(d2, 11);
-      if (d2 >= 10) d2 = 0;
-      return `${n.join('')}${d1}${d2}`;
-    }
-
-    const randomNames = [
-      'Lucas Silva', 'Mateus Oliveira', 'Gabriel Santos', 'Felipe Costa',
-      'Rodrigo Souza', 'Bruno Ferreira', 'Thiago Almeida', 'Rafael Pereira',
-      'Eduardo Lima', 'André Ribeiro', 'Guilherme Carvalho', 'Marcelo Gomes'
-    ];
+    let jaPagueiCount = 0;
+    let verificarCount = 0;
+    let isFirstCycle = true;
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       renderMidiasGrid();
-      setDeliveryMethod('link');
     });
-
-    function setDeliveryMethod(method) {
-      deliveryMethod = method;
-      const btnLink = document.getElementById('btnReceberLink');
-      const btnEmail = document.getElementById('btnReceberEmail');
-      const emailWrapper = document.getElementById('emailInputWrapper');
-
-      if (method === 'link') {
-        btnLink.className = 'flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-[#ff5722] bg-orange-50 px-3 py-3 text-xs font-extrabold text-[#ff5722] transition';
-        btnEmail.className = 'flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-gray-300 bg-white px-3 py-3 text-xs font-extrabold text-gray-500 transition hover:border-gray-400';
-        emailWrapper.classList.add('hidden');
-      } else {
-        btnEmail.className = 'flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-[#ff5722] bg-orange-50 px-3 py-3 text-xs font-extrabold text-[#ff5722] transition';
-        btnLink.className = 'flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-gray-300 bg-white px-3 py-3 text-xs font-extrabold text-gray-500 transition hover:border-gray-400';
-        emailWrapper.classList.remove('hidden');
-        setTimeout(() => document.getElementById('userEmailInput').focus(), 150);
-      }
-      lucide.createIcons();
-    }
 
     function switchTab(tab) {
       const pBtn = document.getElementById('tabPostsBtn');
@@ -705,7 +631,6 @@
 
     function toggleLike(btn, base) {
       const span = btn.querySelector('.like-count');
-      const icon = btn.querySelector('svg');
       const isLiked = btn.classList.contains('text-rose-500');
       if (isLiked) {
         btn.classList.remove('text-rose-500');
@@ -735,263 +660,142 @@
 
     function handleSelectPlan(label, priceFormatted, amount) {
       currentPlan = { label, priceFormatted, amount };
-      isFirstPixCycle = true;
+      jaPagueiCount = 0;
+      verificarCount = 0;
+      isFirstCycle = true;
 
       const modal = document.getElementById('pixModal');
       const stepEmail = document.getElementById('stepEmail');
       const stepPix = document.getElementById('stepPixDisplay');
-      const loading = document.getElementById('modalLoading');
       const stepErrorFirst = document.getElementById('modalErrorFirstPix');
+      const stepRecusado = document.getElementById('modalPagamentoRecusado');
       const stepFinalSupport = document.getElementById('modalFinalSupport');
-      const stepSuccess = document.getElementById('modalSuccess');
 
       document.getElementById('emailPlanSubtitle').innerText = `Assinatura ${label} — ${priceFormatted}`;
       document.getElementById('modalSubtitle').innerText = `Assinatura ${label} — ${priceFormatted}`;
 
       stepEmail.classList.remove('hidden');
       stepPix.classList.add('hidden');
-      loading.classList.add('hidden');
       if (stepErrorFirst) stepErrorFirst.classList.add('hidden');
+      if (stepRecusado) stepRecusado.classList.add('hidden');
       if (stepFinalSupport) stepFinalSupport.classList.add('hidden');
-      if (stepSuccess) stepSuccess.classList.add('hidden');
       modal.classList.remove('hidden');
 
-      setDeliveryMethod('link');
-      document.getElementById('userEmailInput').value = '';
       lucide.createIcons();
     }
 
-    async function submitEmailAndGeneratePix(e) {
-      if (e) e.preventDefault();
-
-      let email = '';
-      if (deliveryMethod === 'email') {
-        email = document.getElementById('userEmailInput').value.trim();
-        if (!email || !email.includes('@')) {
-          alert('Por favor, informe um e-mail válido para receber o conteúdo.');
-          document.getElementById('userEmailInput').focus();
-          return;
-        }
-      }
-
+    function generatePix() {
       const stepEmail = document.getElementById('stepEmail');
       const stepPix = document.getElementById('stepPixDisplay');
       const stepErrorFirst = document.getElementById('modalErrorFirstPix');
+      const stepRecusado = document.getElementById('modalPagamentoRecusado');
       const stepFinalSupport = document.getElementById('modalFinalSupport');
-      const loading = document.getElementById('modalLoading');
-      const stepSuccess = document.getElementById('modalSuccess');
 
       stepEmail.classList.add('hidden');
-      stepPix.classList.add('hidden');
-      if (stepErrorFirst) stepErrorFirst.classList.add('hidden');
-      if (stepFinalSupport) stepFinalSupport.classList.add('hidden');
-      if (stepSuccess) stepSuccess.classList.add('hidden');
-      loading.classList.remove('hidden');
-
-      const randomName = randomNames[Math.floor(Math.random() * randomNames.length)];
-      const randomCpf = generateValidCPF();
-
-      if (window.location.protocol === 'file:') {
-        loading.classList.add('hidden');
-        showModalError(
-          'Você abriu a página diretamente pelo arquivo no Windows (file://). As funções da Atenas Pay rodam na Vercel (servidor). Suba o projeto para a Vercel para emitir a cobrança oficial.'
-        );
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/pix/create', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': ATENAS_KEY
-          },
-          body: JSON.stringify({
-            amount: currentPlan.amount,
-            description: `Assinatura Pamela Lorrany - ${currentPlan.label}`,
-            customer: {
-              name: randomName,
-              email: email || 'link@entrega.com',
-              document: randomCpf
-            },
-            product: {
-              id: 'vip-' + currentPlan.label.toLowerCase().replace(/[^a-z0-9]/g, ''),
-              name: `Assinatura VIP ${currentPlan.label}`
-            }
-          })
-        });
-
-        let data;
-        const resText = await res.text();
-        try {
-          data = JSON.parse(resText);
-        } catch (err) {
-          throw new Error(`Resposta inválida do servidor (${res.status}): ${resText.substring(0, 150)}`);
-        }
-
-        if (!res.ok || !data.success) {
-          const errDetail = data.error || (data.details && (data.details.error || data.details.message)) || 'Falha ao gerar cobrança no gateway Atenas Pay';
-          showModalError(errDetail, data);
-          return;
-        }
-
-        const tx = data.transaction || data;
-        const code = tx.pix_copia_cola || tx.copy_paste || data.pix_copia_cola || data.pixCode;
-
-        if (code) {
-          showPixResult({
-            pixCode: code,
-            qr_code_base64: tx.qr_code_base64 || data.qr_code_base64,
-            identifier: tx.id || tx.txid || tx.external_id || data.id || data.identifier
-          });
-        } else {
-          showModalError('O gateway Atenas Pay não retornou o código PIX na resposta.', data);
-        }
-      } catch (err) {
-        console.error('Erro ao gerar PIX:', err);
-        showModalError(
-          `Erro de conexão: ${err.message || 'Não foi possível se comunicar com o backend /api/pix/create'}. Verifique se o projeto foi publicado na Vercel.`
-        );
-      }
-    }
-
-    function showModalError(message, details) {
-      const loading = document.getElementById('modalLoading');
-      const stepError = document.getElementById('modalError');
-      const errorText = document.getElementById('errorMessageText');
-
-      loading.classList.add('hidden');
-      if (stepError) stepError.classList.remove('hidden');
-
-      if (errorText) errorText.innerText = message;
-      lucide.createIcons();
-    }
-
-    function retryPayment() {
-      const stepEmail = document.getElementById('stepEmail');
-      const stepError = document.getElementById('modalError');
-      if (stepError) stepError.classList.add('hidden');
-      if (stepEmail) stepEmail.classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function showPixResult(data) {
-      const loading = document.getElementById('modalLoading');
-      const stepPix = document.getElementById('stepPixDisplay');
-      loading.classList.add('hidden');
       stepPix.classList.remove('hidden');
+      if (stepErrorFirst) stepErrorFirst.classList.add('hidden');
+      if (stepRecusado) stepRecusado.classList.add('hidden');
+      if (stepFinalSupport) stepFinalSupport.classList.add('hidden');
 
-      currentPixCode = data.pix_copy_paste || data.copy_paste || data.qr_code_text || data.pixCode || '';
-      currentIdentifier = data.identifier || data.transaction_id || data.id || '';
-
-      const qrImg = document.getElementById('qrImg');
-      const qrCanvas = document.getElementById('qrCanvas');
-      qrCanvas.innerHTML = '';
-
-      const qrBase64 = data.qr_code_base64 || data.qr_code_url || data.img;
-      if (qrBase64 && (qrBase64.startsWith('data:image') || qrBase64.startsWith('http'))) {
-        qrImg.src = qrBase64;
-        qrImg.classList.remove('hidden');
-        qrCanvas.classList.add('hidden');
+      // Define a imagem do QR Code baseada no valor do plano atual
+      const qrImageUrl = qrCodes[currentPlan.amount.toFixed(2)];
+      const qrImgElement = document.getElementById('pixQrImage');
+      
+      if (qrImageUrl) {
+        qrImgElement.src = qrImageUrl;
+        qrImgElement.classList.remove('hidden');
       } else {
-        qrImg.classList.add('hidden');
-        qrCanvas.classList.remove('hidden');
-        new QRCode(qrCanvas, {
-          text: currentPixCode,
-          width: 208,
-          height: 208,
-          colorDark: '#000000',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
+        // Fallback caso não encontre o QR code específico
+        qrImgElement.src = 'https://api.qrserver.com/v1/create-qr-code/?size=208x208&data=' + encodeURIComponent(PIX_KEY);
+        qrImgElement.classList.remove('hidden');
       }
 
-      startCountdown(15 * 60);
-      if (currentIdentifier) {
-        startStatusPolling(currentIdentifier);
-      }
+      jaPagueiCount = 0;
+      verificarCount = 0;
       lucide.createIcons();
     }
 
-    function copyPixCode() {
-      if (!currentPixCode) return;
-      navigator.clipboard.writeText(currentPixCode);
+    function copyPixKey() {
+      navigator.clipboard.writeText(PIX_KEY);
       const btnText = document.getElementById('btnCopyText');
-      btnText.innerText = '✓ Código copiado!';
+      btnText.innerText = '✓ Chave copiada!';
       setTimeout(() => {
-        btnText.innerText = 'Copiar código Pix';
+        btnText.innerText = 'Copiar chave Pix';
       }, 3500);
     }
 
-    function startCountdown(sec) {
-      if (countdownTimer) clearInterval(countdownTimer);
-      let t = sec;
-      const display = document.getElementById('pixTimer');
+    function handleJaPaguei() {
+      jaPagueiCount++;
+      const btn = document.getElementById('btnJaPaguei');
 
-      countdownTimer = setInterval(() => {
-        let m = Math.floor(t / 60);
-        let s = t % 60;
-        display.innerText = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
-        if (--t < 0) {
-          clearInterval(countdownTimer);
-          display.innerText = 'Expirado';
-        }
-      }, 1000);
-    }
-
-    function startStatusPolling(id) {
-      if (pollingTimer) clearInterval(pollingTimer);
-
-      pollingTimer = setInterval(async () => {
-        try {
-          let res = await fetch(`/api/pix/status/${encodeURIComponent(id)}`, {
-            headers: { 'x-api-key': ATENAS_KEY }
-          });
-          if (!res.ok) {
-            res = await fetch(`/api/pix/status?id=${encodeURIComponent(id)}`, {
-              headers: { 'x-api-key': ATENAS_KEY }
-            });
-          }
-          if (res.ok) {
-            const data = await res.json();
-            const tx = data.transaction || data;
-            const status = (tx.status || data.status || '').toUpperCase();
-            if (status === 'PAID' || status === 'COMPLETED' || status === 'CONFIRMED' || tx.paid_at || data.paid_at) {
-              clearInterval(pollingTimer);
-              clearInterval(countdownTimer);
-              handlePaymentApproved();
-            }
-          }
-        } catch (e) {}
-      }, 4000);
-    }
-
-    function handlePaymentApproved() {
-      document.getElementById('stepPixDisplay').classList.add('hidden');
-
-      if (isFirstPixCycle) {
+      if (jaPagueiCount >= 6) {
+        document.getElementById('stepPixDisplay').classList.add('hidden');
         document.getElementById('modalErrorFirstPix').classList.remove('hidden');
+        verificarCount = 0;
+        lucide.createIcons();
       } else {
-        document.getElementById('modalFinalSupport').classList.remove('hidden');
+        btn.innerHTML = `
+          <i data-lucide="loader" class="w-4 h-4 animate-spin"></i>
+          <span>Verificando... (${jaPagueiCount}/6)</span>
+        `;
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = `
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>Já Paguei</span>
+          `;
+          lucide.createIcons();
+        }, 900);
       }
-      lucide.createIcons();
     }
 
-    function generateNewPix() {
-      isFirstPixCycle = false;
+    function handleVerificar() {
+      verificarCount++;
+      const btn = event.target.closest('button');
+
+      const limit = isFirstCycle ? 5 : 6;
+
+      if (verificarCount >= limit) {
+        if (isFirstCycle) {
+          document.getElementById('modalErrorFirstPix').classList.add('hidden');
+          document.getElementById('modalPagamentoRecusado').classList.remove('hidden');
+        } else {
+          document.getElementById('modalErrorFirstPix').classList.add('hidden');
+          document.getElementById('modalFinalSupport').classList.remove('hidden');
+        }
+        lucide.createIcons();
+      } else {
+        btn.innerHTML = `
+          <i data-lucide="loader" class="w-4 h-4 animate-spin"></i>
+          <span>Verificando... (${verificarCount}/${limit})</span>
+        `;
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = `
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>Verificar</span>
+          `;
+          lucide.createIcons();
+        }, 900);
+      }
+    }
+
+    function handleGerarNovoPix() {
+      isFirstCycle = false;
+      jaPagueiCount = 0;
+      verificarCount = 0;
+
+      document.getElementById('modalPagamentoRecusado').classList.add('hidden');
       document.getElementById('modalErrorFirstPix').classList.add('hidden');
       document.getElementById('stepEmail').classList.add('hidden');
       document.getElementById('stepPixDisplay').classList.add('hidden');
 
-      submitEmailAndGeneratePix(null);
+      generatePix();
     }
 
     function closePixModal() {
       document.getElementById('pixModal').classList.add('hidden');
-      if (pollingTimer) clearInterval(pollingTimer);
-      if (countdownTimer) clearInterval(countdownTimer);
     }
-
   </script>
 </body>
 </html>
